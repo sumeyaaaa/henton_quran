@@ -34,10 +34,29 @@ supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
 # FastAPI app
 app = FastAPI(title="Henton Quran Academy API")
 
+# CORS configuration
+# Get allowed origins from environment variable or use defaults
+allowed_origins_env = os.getenv("ALLOWED_ORIGINS", "")
+if allowed_origins_env:
+    # Split comma-separated origins from environment variable
+    allowed_origins = [origin.strip() for origin in allowed_origins_env.split(",")]
+else:
+    # Default origins for development
+    allowed_origins = [
+        "http://localhost:3000",
+        "http://localhost:5173",
+        "http://localhost:8080",
+    ]
+
+# Add Vercel domains if in production
+# Allow all Vercel preview deployments (pattern: *.vercel.app)
+vercel_pattern = r"https://.*\.vercel\.app"
+
 # CORS middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://localhost:5173", "http://localhost:8080"],
+    allow_origins=allowed_origins,
+    allow_origin_regex=vercel_pattern,  # Allow all Vercel preview deployments
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
